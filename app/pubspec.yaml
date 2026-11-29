@@ -1,6 +1,6 @@
 name: fikajiana
 description: Calculatrice, calcul formel, graphique et géométrie plane, avec saisie manuscrite hors ligne.
-version: 1.2.2+51
+version: 1.2.3+52
 publish_to: none
 
 environment:
