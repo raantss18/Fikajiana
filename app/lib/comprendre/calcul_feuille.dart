@@ -2168,17 +2168,7 @@ class CalculFeuille extends ChangeNotifier {
       // entière devenait grise (vu sur l'émulateur, 2026-11-14).
       return null;
     }
-    final membres = analyse.membres;
-    final x = analyse.inconnues.singleOrNull;
-    if (analyse.type == TypeExpression.equation &&
-        membres != null &&
-        x != null) {
-      return LigneCopie.equation(latex, membres.$1, membres.$2, x);
-    }
-    if (analyse.type == TypeExpression.calcul && !analyse.demandeResultat) {
-      return LigneCopie(latex, analyse.giac);
-    }
-    return null;
+    return ligneCopieDe(latex, analyse);
   }
 
   /// La démarche dont [bloc] fait partie : les lignes de la même sorte

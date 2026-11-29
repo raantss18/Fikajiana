@@ -1144,6 +1144,8 @@
     "fauteMultiplier": "the coefficient was multiplied instead of divided by.",
     "fauteDivisionALEnvers": "the division is upside down: the right-hand side is divided by the coefficient.",
     "fauteSigneSolution": "the solution has the wrong sign.",
+    "fauteSensNonChange": "the inequality was multiplied or divided by a negative number without reversing its direction.",
+    "fauteSensChangeATort": "the inequality's direction was reversed although nothing was multiplied or divided by a negative number.",
     "copieToutJuste": "Well done, every line follows from the previous one.",
     "copieBilan": "{n, plural, =1{One line to check again.} other{{n} lines to check again.}}",
     "@copieBilan": {
@@ -1154,8 +1156,8 @@
         }
     },
     "guideCopieTitre": "Check my work",
-    "guideCopiePhrase": "Write your working, one line under the other (an equation being transformed, or an expression being expanded). A line's button offers “check”: each line is compared with the previous one, ticked if it says the same thing, flagged “check again” otherwise. When the mistake is a classic one (sign forgotten when moving a term, missing cross term, brackets badly expanded, wrong division), a hint names it, and “Show the correct line” reveals the correction only if you ask.",
-    "guideCopieMots": "check work working correction mistake error line by line equivalent reread teacher homework exercise hint where is my mistake sign cross term",
+    "guideCopiePhrase": "Write your working, one line under the other (an equation or an inequality being transformed, or an expression being expanded). A line's button offers “check”: each line is compared with the previous one, ticked if it says the same thing, flagged “check again” otherwise. When the mistake is a classic one (sign forgotten when moving a term, missing cross term, brackets badly expanded, wrong division, inequality not reversed when dividing by a negative), a hint names it, and “Show the correct line” reveals the correction only if you ask.",
+    "guideCopieMots": "check work working correction mistake error line by line equivalent reread teacher homework exercise hint where is my mistake sign cross term inequality direction negative",
     "modelePresentVersion": "Model installed (version {v})",
     "@modelePresentVersion": {
         "placeholders": {

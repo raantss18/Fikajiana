@@ -33,13 +33,7 @@ class _GiacEnregistre implements Moteur {
   void interrompre() {}
 }
 
-LigneCopie _ligne(String latex) {
-  final a = analyserLatex(latex);
-  final x = a.inconnues.singleOrNull;
-  return a.membres != null && x != null
-      ? LigneCopie.equation(latex, a.membres!.$1, a.membres!.$2, x)
-      : LigneCopie(latex, a.giac);
-}
+LigneCopie _ligne(String latex) => ligneCopieDe(latex, analyserLatex(latex))!;
 
 Future<PisteFaute?> _piste(String avant, String ici) async {
   final moteur = _GiacEnregistre();
@@ -70,6 +64,14 @@ void main() {
       ('2x=6', 'x=12'): (Faute.multiplierAuLieuDeDiviser, r'x=\frac{6}{2}=3'),
       ('4x=2', 'x=2'): (Faute.divisionALEnvers, r'x=\frac{2}{4}=\frac{1}{2}'),
       ('x+3=1', 'x=2'): (Faute.signeDeLaSolution, 'x=-2'),
+      // Inéquations : diviser par −3 change le sens ; ajouter ne le change
+      // pas (https://eduscol.education.gouv.fr/document/24553/download).
+      ('-3x<6', 'x<-2'): (Faute.sensNonChange, 'x>-2'),
+      (r'-2x\geq 8', r'x\geq -4'): (Faute.sensNonChange, r'x\leq -4'),
+      ('x+1<3', 'x>2'): (Faute.sensChangeATort, 'x<2'),
+      ('2x+3<7', '2x<10'): (Faute.deplacementSansSigne, '2x<4'),
+      ('2x<6', 'x<4'): (Faute.soustraireAuLieuDeDiviser, r'x<\frac{6}{2}=3'),
+      ('-2x<6', 'x>8'): (Faute.soustraireAuLieuDeDiviser, r'x>\frac{6}{-2}=-3'),
     };
     for (final MapEntry(key: (avant, ici), value: (faute, juste))
         in attendues.entries) {
@@ -93,5 +95,6 @@ void main() {
   test('hors catalogue : pas de piste plutôt qu’une piste inventée', () async {
     expect(await _piste('5=x-2', '5+2=x+2'), isNull);
     expect(await _piste('(x+1)^{2}', 'x^{2}+3x+1'), isNull);
+    expect(await _piste('2x<6', 'x<5'), isNull);
   });
 }

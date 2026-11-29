@@ -41,13 +41,7 @@ class _GiacEnregistre implements Moteur {
   void interrompre() {}
 }
 
-LigneCopie _ligne(String latex) {
-  final a = analyserLatex(latex);
-  final x = a.inconnues.singleOrNull;
-  return a.membres != null && x != null
-      ? LigneCopie.equation(latex, a.membres!.$1, a.membres!.$2, x)
-      : LigneCopie(latex, a.giac);
-}
+LigneCopie _ligne(String latex) => ligneCopieDe(latex, analyserLatex(latex))!;
 
 Future<List<String>> _verdicts(List<String> lignes, {bool muet = false}) async {
   final v = await verifierCopie(
@@ -104,6 +98,26 @@ void main() {
     ]);
     expect(await _verdicts(['(x+1)^{2}', 'x^{2}+1']), ['depart', 'fausse']);
     expect(await _verdicts(['(x+1)^{2}', 'x^{2}+2x+1']), ['depart', 'juste']);
+  });
+
+  // Résolues à la main : −3x ≥ 3 donne x ≤ −1 (division par −3, le sens
+  // change) ; 5 − 2x > x + 11 donne −3x > 6, puis x < −2.
+  test('inéquations : le sens qui change est vérifié', () async {
+    expect(await _verdicts([r'-3x+1\geq 4', r'-3x\geq 3', r'x\leq -1']), [
+      'depart',
+      'juste',
+      'juste',
+    ]);
+    expect(await _verdicts([r'-3x+1\geq 4', r'-3x\geq 3', r'x\geq -1']), [
+      'depart',
+      'juste',
+      'fausse',
+    ]);
+    expect(await _verdicts(['5-2x>x+11', '-3x>6', 'x<-2']), [
+      'depart',
+      'juste',
+      'juste',
+    ]);
   });
 
   test('jamais « faux » sans preuve : Giac muet, ou sortes mêlées', () async {

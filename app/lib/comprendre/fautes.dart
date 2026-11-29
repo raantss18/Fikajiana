@@ -28,6 +28,12 @@ enum Faute {
 
   /// La solution a le mauvais signe.
   signeDeLaSolution,
+
+  /// Une inéquation multipliée ou divisée par un négatif garde son sens.
+  sensNonChange,
+
+  /// Le sens d'une inéquation a changé sans raison.
+  sensChangeATort,
 }
 
 /// La faute trouvée, et la ligne juste à sa place (`null` s'il n'y en a pas
@@ -139,10 +145,43 @@ Future<PisteFaute?> chercherFaute(
   }
   if (x == null) return null;
 
-  // 2. Les fautes propres aux équations.
+  // 2. Les fautes propres aux équations et aux inéquations.
   final membres = _membres(avant.giac);
-  if (membres == null) return null;
-  final (gauche, droite) = membres;
+  final membresIci = _membres(ici.giac);
+  if (membres == null || membresIci == null) return null;
+  final (gauche, rel, droite) = membres;
+  final (gaucheIci, relIci, droiteIci) = membresIci;
+
+  // Le sens d'une inéquation : retourné, la ligne dit la même chose que
+  // celle d'avant.
+  final contraire = Sens.lire(relIci)?.contraire;
+  if (contraire != null) {
+    final avantDit = await g(_solutions(avant.giac, x));
+    final retourne = await g(
+      _solutions('($gaucheIci)${contraire.giac}($droiteIci)', x),
+    );
+    if (avantDit != null &&
+        retourne != null &&
+        avantDit.exact == retourne.exact) {
+      // Le coefficient de x change de signe d'une ligne à l'autre : on a
+      // multiplié ou divisé par un négatif.
+      final ka = await g('evalf(coeff(expand(($gauche)-($droite)),$x,1))');
+      final ki = await g(
+        'evalf(coeff(expand(($gaucheIci)-($droiteIci)),$x,1))',
+      );
+      final produit =
+          (double.tryParse(ka?.exact ?? '') ?? 0) *
+          (double.tryParse(ki?.exact ?? '') ?? 0);
+      final gi = await g(gaucheIci);
+      final di = await g(droiteIci);
+      return PisteFaute(
+        produit < 0 ? Faute.sensNonChange : Faute.sensChangeATort,
+        gi == null || di == null
+            ? null
+            : '${gi.latex}${contraire.latex}${di.latex}',
+      );
+    }
+  }
 
   // Un terme passé de l'autre côté sans changer de signe.
   for (final (cote, autre, aGauche) in [
@@ -157,14 +196,16 @@ Future<PisteFaute?> chercherFaute(
       final avecX = (await g('has($t,$x)'))?.exact.trim() == '1';
       if (avecX == aGauche) continue;
       final candidat = aGauche
-          ? '(($cote)-($t))=(($autre)+($t))'
-          : '(($autre)+($t))=(($cote)-($t))';
+          ? '(($cote)-($t))$rel(($autre)+($t))'
+          : '(($autre)+($t))$rel(($cote)-($t))';
       if (await commeIci(candidat)) {
         final g1 = await g('expand(($gauche)-($t))');
         final d1 = await g('expand(($droite)-($t))');
         return PisteFaute(
           Faute.deplacementSansSigne,
-          g1 == null || d1 == null ? null : '${g1.latex}=${d1.latex}',
+          g1 == null || d1 == null
+              ? null
+              : '${g1.latex}${_latex(rel)}${d1.latex}',
         );
       }
     }
@@ -183,24 +224,33 @@ Future<PisteFaute?> chercherFaute(
     final c = droite;
     final solution = await g('normal(($c)/(${a.exact}))');
     final cLatex = await g(c);
+    // Le sens juste : il change si l'on divise par un négatif.
+    final sens = Sens.lire(rel);
+    final negatif = (double.tryParse(a.approche) ?? 0) < 0;
+    final juste = sens == null
+        ? '='
+        : negatif
+        ? sens.contraire.latex
+        : sens.latex;
     for (final (faute, faux) in [
-      (Faute.soustraireAuLieuDeDiviser, '$x=($c)-(${a.exact})'),
-      (Faute.multiplierAuLieuDeDiviser, '$x=($c)*(${a.exact})'),
-      (Faute.divisionALEnvers, '$x=(${a.exact})/($c)'),
+      (Faute.soustraireAuLieuDeDiviser, '$x$relIci($c)-(${a.exact})'),
+      (Faute.multiplierAuLieuDeDiviser, '$x$relIci($c)*(${a.exact})'),
+      (Faute.divisionALEnvers, '$x$relIci(${a.exact})/($c)'),
     ]) {
       if (await commeIci(faux)) {
         return PisteFaute(
           faute,
           solution == null || cLatex == null
               ? null
-              : '$x=\\frac{${cLatex.latex}}{${a.latex}}=${solution.latex}',
+              : '$x$juste\\frac{${cLatex.latex}}{${a.latex}}'
+                    '=${solution.latex}',
         );
       }
     }
   }
 
-  // La solution a le mauvais signe.
-  if (await commeIci('subst(($gauche)-($droite),$x=-$x)=0')) {
+  // La solution a le mauvais signe (équations seulement).
+  if (rel == '=' && await commeIci('subst(($gauche)-($droite),$x=-$x)=0')) {
     final une = await g('solve(${avant.giac},$x)[0]');
     final taille = await g('size(solve(${avant.giac},$x))');
     return PisteFaute(
@@ -268,16 +318,21 @@ List<(int, int)> _parentheses(String s) {
 String _remplacer(String s, int debut, int fin, String par) =>
     '${s.substring(0, debut)}$par${s.substring(fin)}';
 
-/// `(G)=(D)` lu en ses deux membres, coupé au `=` hors de toute parenthèse.
-(String, String)? _membres(String equation) {
+/// `(G)=(D)` lu en ses deux membres et sa relation (`=`, `<`, `>`, `<=`,
+/// `>=`), coupé hors de toute parenthèse.
+(String, String, String)? _membres(String relation) {
   var profondeur = 0;
-  for (var i = 0; i < equation.length; i++) {
-    final c = equation[i];
+  for (var i = 0; i < relation.length; i++) {
+    final c = relation[i];
     if (c == '(') profondeur++;
     if (c == ')') profondeur--;
-    if (c == '=' && profondeur == 0) {
-      return (equation.substring(0, i), equation.substring(i + 1));
-    }
+    if (profondeur != 0 || !'=<>'.contains(c)) continue;
+    final suiviDEgal = i + 1 < relation.length && relation[i + 1] == '=';
+    final rel = suiviDEgal && c != '=' ? '$c=' : c;
+    return (relation.substring(0, i), rel, relation.substring(i + rel.length));
   }
   return null;
 }
+
+/// La relation telle qu'on l'écrit.
+String _latex(String rel) => Sens.lire(rel)?.latex ?? rel;

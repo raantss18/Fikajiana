@@ -1,14 +1,26 @@
+import 'package:fikajiana/comprendre/etapes.dart';
 import 'package:fikajiana/moteur/moteur.dart';
+import 'package:fikajiana_math/fikajiana_math.dart';
 
-/// Une ligne d'une démarche écrite : une équation en [x], ou une expression.
+/// Une ligne d'une démarche écrite : une équation ou une inéquation en [x],
+/// ou une expression.
 class LigneCopie {
-  /// [giac] : `(gauche)=(droite)` pour une équation en [x], l'expression
-  /// sinon ([x] absent).
-  const new(this.latex, this.giac, [this.x]);
+  /// [giac] : `(gauche)=(droite)` pour une équation en [x], `(gauche)<(droite)`
+  /// pour une inéquation ([sens]), l'expression sinon ([x] absent).
+  const new(this.latex, this.giac, [this.x, this.sens]);
 
   /// Une équation `gauche = droite`, à résoudre en [x].
   factory equation(String latex, String gauche, String droite, String x) =>
       LigneCopie(latex, '($gauche)=($droite)', x);
+
+  /// Une inéquation `gauche < droite` (ou `>`, `≤`, `≥`), à résoudre en [x].
+  factory inequation(
+    String latex,
+    String gauche,
+    Sens sens,
+    String droite,
+    String x,
+  ) => LigneCopie(latex, '($gauche)${sens.giac}($droite)', x, sens);
 
   /// Ce qui est écrit.
   final String latex;
@@ -19,8 +31,36 @@ class LigneCopie {
   /// L'inconnue d'une équation, `null` pour une expression.
   final String? x;
 
+  /// Le sens d'une inéquation, `null` sinon.
+  final Sens? sens;
+
   /// Deux lignes se comparent si elles sont de la même sorte.
-  String get sorte => x == null ? 'expression' : 'équation en $x';
+  String get sorte => x == null
+      ? 'expression'
+      : sens == null
+      ? 'équation en $x'
+      : 'inéquation en $x';
+}
+
+/// La ligne de démarche que dit [analyse] de [latex] : une équation ou une
+/// inéquation à une inconnue, ou une expression sans `=` final ; `null`
+/// sinon.
+LigneCopie? ligneCopieDe(String latex, Analyse analyse) {
+  final membres = analyse.membres;
+  final x = analyse.inconnues.singleOrNull;
+  if (analyse.type == TypeExpression.equation && x != null) {
+    if (membres != null) {
+      return LigneCopie.equation(latex, membres.$1, membres.$2, x);
+    }
+    final i = lireInequation(analyse.giac, x);
+    if (i != null) {
+      return LigneCopie.inequation(latex, i.gauche, i.sens, i.droite, i.x);
+    }
+  }
+  if (analyse.type == TypeExpression.calcul && !analyse.demandeResultat) {
+    return LigneCopie(latex, analyse.giac);
+  }
+  return null;
 }
 
 /// Ce que vaut une ligne par rapport à celle d'avant.
@@ -41,8 +81,9 @@ enum VerdictLigne {
 /// Vérifie une démarche ligne par ligne, comme un professeur relit une copie
 /// (demande d'Antsa, 2026-11-14) : chaque ligne est comparée à la précédente.
 ///
-/// Deux équations disent la même chose si elles ont les mêmes solutions
-/// (`solve` de Giac) ; deux expressions, si leur différence se simplifie en 0.
+/// Deux équations (ou deux inéquations) disent la même chose si elles ont
+/// les mêmes solutions (`solve` de Giac) ; deux expressions, si leur
+/// différence se simplifie en 0.
 /// Dans le doute (calcul arrêté, erreur), le verdict est « inconnue » :
 /// jamais « faux » sans preuve.
 Future<List<VerdictLigne>> verifierCopie(

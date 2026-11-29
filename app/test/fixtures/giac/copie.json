@@ -103,5 +103,40 @@
   "exact": "list[0]",
   "latex": "\\{0\\}",
   "approche": "list[0.0]"
+ },
+ "sort(simplify(solve(((-3)*x+1)>=(4),x)))": {
+  "exact": "list[x<=-1]",
+  "latex": "\\{x\\leq \\mathrm{-1}\\}",
+  "approche": ""
+ },
+ "sort(simplify(solve(((-3)*x)>=(3),x)))": {
+  "exact": "list[x<=-1]",
+  "latex": "\\{x\\leq \\mathrm{-1}\\}",
+  "approche": ""
+ },
+ "sort(simplify(solve((x)<=((-1)),x)))": {
+  "exact": "list[x<=-1]",
+  "latex": "\\{x\\leq \\mathrm{-1}\\}",
+  "approche": ""
+ },
+ "sort(simplify(solve((x)>=((-1)),x)))": {
+  "exact": "list[x>=-1]",
+  "latex": "\\{x\\geq \\mathrm{-1}\\}",
+  "approche": ""
+ },
+ "sort(simplify(solve((5-2*x)>(x+11),x)))": {
+  "exact": "list[x<-2]",
+  "latex": "\\{x<\\mathrm{-2}\\}",
+  "approche": ""
+ },
+ "sort(simplify(solve(((-3)*x)>(6),x)))": {
+  "exact": "list[x<-2]",
+  "latex": "\\{x<\\mathrm{-2}\\}",
+  "approche": ""
+ },
+ "sort(simplify(solve((x)<((-2)),x)))": {
+  "exact": "list[x<-2]",
+  "latex": "\\{x<\\mathrm{-2}\\}",
+  "approche": ""
  }
 }

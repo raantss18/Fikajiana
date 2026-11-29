@@ -117,6 +117,14 @@ const fautes = [
   ['x+3=1', 'x=2'],
   ['2x+3=7', 'x=5'],
   ['(x+1)^{2}', 'x^{2}+3x+1'],
+  // Inéquations.
+  ['-3x<6', 'x<-2'],
+  [r'-2x\geq 8', r'x\geq -4'],
+  ['x+1<3', 'x>2'],
+  ['2x+3<7', '2x<10'],
+  ['2x<6', 'x<4'],
+  ['-2x<6', 'x>8'],
+  ['2x<6', 'x<5'],
 ];
 
 /// Des démarches d'élève : justes, ou avec une faute à une ligne connue.
@@ -132,15 +140,13 @@ const copies = [
   ['(x+1)^{2}', 'x^{2}+1'],
   [r'\frac{x}{2}=3', 'x=6'],
   [r'\sin(x)=0', 'x=0'],
+  [r'-3x+1\geq 4', r'-3x\geq 3', r'x\leq -1'],
+  [r'-3x+1\geq 4', r'-3x\geq 3', r'x\geq -1'],
+  ['5-2x>x+11', '-3x>6', 'x<-2'],
 ];
 
-LigneCopie ligneCopie(String latex) {
-  final a = analyserLatex(latex);
-  final x = a.inconnues.singleOrNull;
-  return a.membres != null && x != null
-      ? LigneCopie.equation(latex, a.membres!.$1, a.membres!.$2, x)
-      : LigneCopie(latex, a.giac);
-}
+LigneCopie ligneCopie(String latex) =>
+    ligneCopieDe(latex, analyserLatex(latex))!;
 
 Future<void> main() async {
   final moteur = _Enregistreur();

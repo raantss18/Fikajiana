@@ -4,6 +4,8 @@ Une ligne par changement, en français et en anglais.
 
 ## [Non publié]
 
+- « Vérifier ma copie » relit aussi les inéquations, et « Où est ma faute ? » reconnaît le sens oublié en divisant par un négatif, ou changé sans raison. / “Check my work” now also reads inequalities, and “Where is my mistake?” spots a direction not reversed when dividing by a negative, or reversed for no reason.
+
 ## [1.2.2] — 2026-11-15
 
 ### Message fr

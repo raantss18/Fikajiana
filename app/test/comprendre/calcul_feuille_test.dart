@@ -359,6 +359,16 @@ void main() {
       expect(calcul.copieDe(derniere)!.map((l) => l.latex), ['2x+3=7', '2x=4']);
     });
 
+    test('une démarche d\u2019inéquation se vérifie, sans l\u2019équation '
+        'voisine', () async {
+      await calcul.saisir('x^{2}=4', Offset.zero);
+      await calcul.saisir('-3x<6', const Offset(0, 500));
+      await calcul.saisir('x<-2', const Offset(0, 600));
+      final copie = calcul.copieDe(calcul.blocs.last)!;
+      expect(copie.map((l) => l.latex), ['-3x<6', 'x<-2']);
+      expect(copie.map((l) => l.sens), [Sens.inferieur, Sens.inferieur]);
+    });
+
     test('un système de deux équations a ses étapes', () async {
       await calcul.saisir(
         r'\begin{cases}2x+y=5\\x-y=1\end{cases}',
