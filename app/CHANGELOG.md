@@ -4,6 +4,18 @@ Une ligne par changement, en français et en anglais.
 
 ## [Non publié]
 
+## [1.2.3] — 2026-11-29
+
+### Message fr
+
+« Vérifier ma copie » relit aussi les inéquations. Et « Où est ma faute ? » vous dit quand le sens d'une inégalité n'a pas changé en divisant par un nombre négatif, ou a changé sans raison, avec la ligne juste si vous la demandez.
+
+### Message en
+
+“Check my work” now also reads inequalities. And “Where is my mistake?” tells you when an inequality was not reversed while dividing by a negative number, or was reversed for no reason, with the correct line if you ask for it.
+
+### Changements
+
 - « Vérifier ma copie » relit aussi les inéquations, et « Où est ma faute ? » reconnaît le sens oublié en divisant par un négatif, ou changé sans raison. / “Check my work” now also reads inequalities, and “Where is my mistake?” spots a direction not reversed when dividing by a negative, or reversed for no reason.
 
 ## [1.2.2] — 2026-11-15
