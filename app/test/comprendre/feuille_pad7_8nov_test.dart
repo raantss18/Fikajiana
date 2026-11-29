@@ -71,13 +71,27 @@ Future<List<BlocCalcul>> _ecrire(
     if (i + 1 < tries.length && tries[i + 1].id - tries[i].id == 1) continue;
     encre.chargerDocument(docs);
     calcul.encreChangee();
-    await Future<void>.delayed(const Duration(milliseconds: 20));
+    await _auRepos(calcul);
   }
   if (relire) {
     calcul.relireTout();
-    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await _auRepos(calcul);
   }
   return calcul.blocs.toList();
+}
+
+/// Attend que chaque bloc soit lu et calculé : un délai fixe ne suffisait
+/// pas sur la machine de la CI, plus lente (test rouge le 2026-11-29).
+Future<void> _auRepos(CalculFeuille calcul) async {
+  await Future<void>.delayed(const Duration(milliseconds: 20));
+  for (var i = 0; i < 200; i++) {
+    if (calcul.blocs.every(
+      (b) => b.etat != EtatBloc.lecture && b.etat != EtatBloc.calcul,
+    )) {
+      return;
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+  }
 }
 
 Set<int> _ids(List<Trait> traits) => {for (final t in traits) t.id};
