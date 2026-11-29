@@ -884,6 +884,8 @@
     "fauteMultiplier": "on a multiplié par le coefficient au lieu de diviser par lui.",
     "fauteDivisionALEnvers": "la division est à l'envers : c'est le second membre qu'on divise par le coefficient.",
     "fauteSigneSolution": "la solution a le mauvais signe.",
+    "fauteSensNonChange": "on a multiplié ou divisé par un nombre négatif sans changer le sens de l'inégalité.",
+    "fauteSensChangeATort": "le sens de l'inégalité a changé alors qu'on n'a multiplié ni divisé par un nombre négatif.",
     "copieToutJuste": "Bravo, chaque ligne suit de la précédente.",
     "copieBilan": "{n, plural, =1{Une ligne à revoir.} other{{n} lignes à revoir.}}",
     "@copieBilan": {
@@ -894,8 +896,8 @@
         }
     },
     "guideCopieTitre": "Vérifier ma copie",
-    "guideCopiePhrase": "Écris ta démarche, une ligne sous l'autre (une équation qu'on transforme, ou une expression qu'on développe). Le bouton d'une ligne propose « vérifier » : chaque ligne est comparée à la précédente, cochée si elle dit la même chose, signalée « à revoir » sinon. Quand la faute est classique (signe oublié en changeant de côté, double produit, parenthèse mal développée, division ratée), une piste la nomme, et « Voir la ligne juste » ne montre la correction que si tu la demandes.",
-    "guideCopieMots": "vérifier copie démarche correction erreur faute ligne par ligne équivalent relire professeur devoir exercice piste où est ma faute signe double produit",
+    "guideCopiePhrase": "Écris ta démarche, une ligne sous l'autre (une équation ou une inéquation qu'on transforme, ou une expression qu'on développe). Le bouton d'une ligne propose « vérifier » : chaque ligne est comparée à la précédente, cochée si elle dit la même chose, signalée « à revoir » sinon. Quand la faute est classique (signe oublié en changeant de côté, double produit, parenthèse mal développée, division ratée, sens d'une inégalité qui n'a pas changé en divisant par un négatif), une piste la nomme, et « Voir la ligne juste » ne montre la correction que si tu la demandes.",
+    "guideCopieMots": "vérifier copie démarche correction erreur faute ligne par ligne équivalent relire professeur devoir exercice piste où est ma faute signe double produit inéquation inégalité sens négatif",
     "modelePresentVersion": "Modèle installé (version {v})",
     "@modelePresentVersion": {
         "placeholders": {

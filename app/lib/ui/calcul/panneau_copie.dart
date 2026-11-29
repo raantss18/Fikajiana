@@ -38,6 +38,8 @@ String phraseFaute(AppLocalizations l10n, Faute faute) => switch (faute) {
   Faute.multiplierAuLieuDeDiviser => l10n.fauteMultiplier,
   Faute.divisionALEnvers => l10n.fauteDivisionALEnvers,
   Faute.signeDeLaSolution => l10n.fauteSigneSolution,
+  Faute.sensNonChange => l10n.fauteSensNonChange,
+  Faute.sensChangeATort => l10n.fauteSensChangeATort,
 };
 
 class PanneauCopie extends StatelessWidget {

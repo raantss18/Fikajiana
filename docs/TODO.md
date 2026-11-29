@@ -78,6 +78,8 @@ Déjà livré ce jour : rature et stylet (0.6.1), lueur et trait ondulé (0.7.1)
 7. ✅ **Version 1.1.4** publiée le 2026-11-14 avec `modele.json` signé ; site en ligne : https://raantss18.github.io/Fikajiana/ (Pages par Actions, vidéo en tête). Vu sur l'émulateur léger (x86_64) : étapes, copie, accueil, écriture rejouée, courbe, Guide, Réglages.
 8. ✅ **Essai sur le Pad 7 par ADB sans fil** (2026-11-14) : 1.1.4 installée par-dessus la 1.1.3, feuille d'Antsa conservée ; « étapes » sur son `x²−3x+1=0` écrit à la main (Δ = 5, (3 ± √5)/2) ; `9999999!` refusé, l'app continue ; « vérifier » montre la ligne fausse ; mise à jour du modèle « à jour ». Trouvé et corrigé : la conclusion des étapes écrivait « ou » en anglais (test `etapes_test`). Reste : mode avion sur le Pad ; un document d'essai (3 lignes tapées) est resté dans l'Historique.
 
+10. 🔄 **« Où est ma faute ? » pour les inéquations** (ADR 0072, Antsa 2026-11-29 : « continue et innove ») : une démarche d'inéquation se vérifie ligne par ligne ; fautes reconnues : sens non changé en divisant par un négatif, sens changé à tort, terme passé sans changer de signe, soustraire au lieu de diviser. Réponses du vrai Giac (compilé pour l'ordinateur, même commit) ; tests `fautes_test`, `copie_test`, `calcul_feuille_test`. Reste : écrit à la main sur le Pad 7.
+
 9. ✅ **Dons et entraînement retirés** (ADR 0066, Antsa 2026-11-14) : question, envoi, réglages, Guide, `plateforme/`, `entrainement/`. 👍/👎, export et effacement restent sur l'appareil. ⏳ ❓ Antsa : arrêter le Worker `fikajiana-dons` et vider le seau R2 sur son compte Cloudflare.
 ## Sécurité et robustesse (Antsa, 2026-11-14, ADR 0060)
 
